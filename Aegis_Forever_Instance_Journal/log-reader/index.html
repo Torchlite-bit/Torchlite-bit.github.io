@@ -115,7 +115,7 @@ footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule)
 
   <section aria-labelledby="step-log">
     <h2 id="step-log"><span class="n">2</span> Add your combat log</h2>
-    <p>It's in the game's <code>Logs</code> folder, named for when it started, like <code>WoWCombatLog-111026_142659.txt</code>. The journal turns the log on inside dungeons while <b>Write the combat log in dungeons</b> is ticked on the Record tab, as it is from the start.</p>
+    <p>It's in the game's <code>Logs</code> folder, named for when it started, like <code>WoWCombatLog-111026_142659.txt</code>. The journal turns the log on inside dungeons while <b>Write the combat log in dungeons</b> is ticked on the Record tab (it's on by default).</p>
     <div class="cmd"><pre>World of Warcraft\_forever_\Logs</pre><button type="button" data-copy="World of Warcraft\_forever_\Logs">Copy</button></div>
     <label class="drop" id="drop">
       <strong>Drop the log file here</strong>
@@ -156,8 +156,8 @@ footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule)
 <script>
 "use strict";
 /*
-  The journal's own combat-log reader (Dev/read_combat_log.py), in the browser: the same rules,
-  so the numbers match what the build tool reads from a log file.
+  The journal's combat-log reader, in the browser: the same rules as the build tool's own reader,
+  so the numbers match what it reads from a log file.
 
   Added to the recording:
     LOGREADER;version;files
@@ -404,8 +404,10 @@ function sameLog(a, b) {
 const andList = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 
 // More pulls of a boss in the logs than the recording counted: a log from another run, often
-// one already sent with an earlier recording (Torchlite's 2026-11-08 paste carried the 11-07
-// Deadmines log again). Only the pulls the game ended count, as the journal counts them.
+// one already sent with an earlier recording. The same file can hold this run too (the game
+// keeps writing into the log it started first), so the advice is to leave a file out only when
+// it holds nothing else; a fight sent twice is counted once anyway. Only the pulls the game
+// ended count, as the journal counts them.
 function extraPulls(recording, fights) {
   if (!recording.header) return "";
   const found = new Map();
@@ -420,9 +422,10 @@ function extraPulls(recording, fights) {
   if (!extra.size) return "";
   const files = [...new Set(fights.filter((f) => extra.has(f.id)).map((f) => f.file))];
   const unnamed = recording.logs.length ? files.filter((file) => !recording.logs.some((l) => sameLog(file, l))) : [];
-  const which = unnamed.length === 1 ? `${unnamed[0]} isn't one your recording wrote. If it's from a run you already sent, add your logs again without it.`
-    : unnamed.length ? `${andList(unnamed)} aren't ones your recording wrote. If they're from a run you already sent, add your logs again without them.`
-    : "One of the files may be from a run you already sent: if so, add your logs again without it.";
+  const keep = "If not, send the result as it is: a fight sent twice is counted once.";
+  const which = unnamed.length === 1 ? `${unnamed[0]} isn't one your recording named. If it holds only a run you already sent, add your logs again without it. ${keep}`
+    : unnamed.length ? `${andList(unnamed)} aren't ones your recording named. If one holds only a run you already sent, add your logs again without it. ${keep}`
+    : `Some may be from a run you already sent. If a file holds only that run, add your logs again without it. ${keep}`;
   const names = [...extra.values()];
   const bosses = names.length > 3 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more bosses` : andList(names);
   return `Your logs have more pulls of ${bosses} than your recording counted. ${which}`;
@@ -430,6 +433,7 @@ function extraPulls(recording, fights) {
 
 const $ = (id) => document.getElementById(id);
 const state = { fights: [], files: [] };
+let reads = 0;
 
 function setStatus(id, text, kind) {
   const el = $(id);
@@ -454,8 +458,8 @@ function showRecording() {
   else {
     const who = recording.credit ? ` from ${recording.credit}` : "";
     // The journal notes a new log name each time it turns logging on, but the game can keep
-    // writing into the log it already started (the 2026-11-10 Excavation Site run named six
-    // logs; all its fights were in the first), so some names may not be in the folder.
+    // writing into the log it already started (a run can name several logs and have every
+    // fight in the first), so some names may not be in the folder.
     const logs = recording.logs;
     const asks = !logs.length ? " It doesn't name a combat log: add yours below."
       : logs.length === 1 ? ` Its combat log: ${logs[0]}.`
@@ -529,7 +533,14 @@ function render() {
 async function addFiles(list) {
   const files = [...list].filter((f) => f.size > 0);
   if (!files.length) return;
+  // A new choice replaces the last one: its result goes now, so nothing old comes back while
+  // this one is read or when it can't be; a choice made while another is read wins.
+  const run = ++reads;
+  state.files = [];
+  state.fights = [];
+  render();
   const progress = $("progress");
+  progress.value = 0;
   progress.hidden = false;
   const total = files.reduce((n, f) => n + f.size, 0);
   let done = 0;
@@ -537,12 +548,14 @@ async function addFiles(list) {
   try {
     for (const file of files) {
       setStatus("log-status", `Reading ${file.name}…`);
-      const found = await readFile(file, (read) => { progress.value = (done + read) / total; });
+      const found = await readFile(file, (read) => { if (run === reads) progress.value = (done + read) / total; });
+      if (run !== reads) return;
       for (const fight of found) fight.file = file.name;
       fights.push(...found);
       done += file.size;
     }
   } catch (error) {
+    if (run !== reads) return;
     progress.hidden = true;
     setStatus("log-status", `Couldn't read that file: ${error.message}`, "bad");
     return;
@@ -551,7 +564,7 @@ async function addFiles(list) {
   state.files = files.map((f) => f.name);
   state.fights = fights;
   if (!fights.length) {
-    setStatus("log-status", "No boss fights in that log. Is it the one from your dungeon run? Look for the file named in your recording, or the newest one in the Logs folder.", "bad");
+    setStatus("log-status", "No boss fights in that log. Is it the one from your dungeon run? Try the logs your recording names, earliest first, or the ones from the day you played.", "bad");
   } else showLogs();
   render();
 }
@@ -602,7 +615,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
   });
 }
 
-// For checking the reader against Dev/read_combat_log.py.
+// For checking this reader against the build tool's.
 window.AegisLogReader = {
   readText(text) { const r = Reader(); for (const l of text.split(/\r?\n/)) r.line(l); return r.encounters.map(fightReport); },
   fightLines,
