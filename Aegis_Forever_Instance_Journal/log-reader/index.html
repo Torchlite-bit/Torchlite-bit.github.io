@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aegis Log Reader</title>
 <meta name="description" content="Adds the boss spells from your WoW: Forever combat log to an Aegis Instance Journal recording. The log is read in your browser and never uploaded.">
-<link rel="icon" href="../images/logo.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../images/favicon.png">
 <style>
 /* The Aegis Field Guide's look: one reading column, brass accents, paths in a monospace face. */
 :root {
@@ -37,8 +37,10 @@ html { background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--body); }
 .page { max-width: 46rem; margin: 0 auto; padding: 40px 16px 72px; display: flex; flex-direction: column; gap: 40px; }
 header { display: flex; flex-direction: column; gap: 12px; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand img { width: 44px; height: 44px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+/* The journal's own icon, round with a gold rim like its window's portrait: a 128 px picture
+   shown at 64 px, so it stays sharp on high-density screens. */
+.brand img { width: 64px; height: 64px; flex: none; }
 .eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
 h1 { font: 700 clamp(28px, 6vw, 40px)/1.15 var(--display); margin: 0; text-wrap: balance; }
 h2 { font: 700 22px/1.25 var(--display); margin: 0; display: flex; align-items: baseline; gap: 10px; }
@@ -60,8 +62,9 @@ button.primary { background: var(--brass); border-color: var(--brass); color: va
 button.primary:hover { filter: brightness(1.08); color: var(--bg); }
 .cmd button { border: 0; border-left: 1px solid var(--rule); border-radius: 0 6px 6px 0; background: transparent; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.status { font-size: 15px; color: var(--muted); min-height: 1.6em; }
+.status { font-size: 15px; color: var(--muted); min-height: 1.6em; overflow-wrap: anywhere; }
 .status.ok { color: var(--ok); }
+.status.warn { color: var(--brass); }
 .status.bad { color: var(--rec); }
 .drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; min-height: 9rem; padding: 20px; border: 2px dashed var(--rule); border-radius: 8px; background: var(--panel); cursor: pointer; }
 .drop.over { border-color: var(--brass); }
@@ -84,20 +87,24 @@ details li span { color: var(--muted); }
 .small { font-size: 15px; color: var(--muted); }
 [hidden] { display: none !important; }
 footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
+@media (max-width: 480px) {
+  .page { padding-top: 28px; gap: 32px; }
+  .brand img { width: 52px; height: 52px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <main class="page">
   <header>
-    <div class="brand"><img src="../images/logo.png" alt="" width="44" height="44"><span class="eyebrow">WoW: Forever · Aegis Instance Journal</span></div>
+    <div class="brand"><img src="../images/icon-round.png" alt="" width="64" height="64"><span class="eyebrow">WoW: Forever · Aegis Instance Journal</span></div>
     <h1>Add your combat log to your recording</h1>
     <p class="lede">Addons can't see what bosses cast inside Forever's dungeons, but the game's combat log can. Paste the recording you copied from the journal's Record tab, add the log file, and send the result in our Discord: one paste with everything.</p>
   </header>
 
   <section aria-labelledby="step-recording">
     <h2 id="step-recording"><span class="n">1</span> Paste your recording</h2>
-    <p>In game, open the journal's <b>Record</b> tab, press <b>Copy</b>, then <kbd>Ctrl</kbd>+<kbd>C</kbd>. Paste it here.</p>
+    <p>In game, open the journal (<kbd>Shift</kbd>+<kbd>J</kbd>) and its <b>Record</b> tab, press <b>Copy</b>, then <kbd>Ctrl</kbd>+<kbd>C</kbd>. Paste it here.</p>
     <textarea id="recording" spellcheck="false" placeholder="AEGIS RECORDING;1;…" aria-describedby="recording-status"></textarea>
     <p id="recording-status" class="status" aria-live="polite"></p>
     <div id="credit-row" class="row">
@@ -108,11 +115,11 @@ footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule)
 
   <section aria-labelledby="step-log">
     <h2 id="step-log"><span class="n">2</span> Add your combat log</h2>
-    <p>It's in the game's <code>Logs</code> folder, named for when it started, like <code>WoWCombatLog-101126_172405.txt</code>. The journal writes one per dungeon while <b>Write the combat log in dungeons</b> is ticked.</p>
-    <div class="cmd"><pre>World of Warcraft\_classic_beta_\Logs</pre><button type="button" data-copy="World of Warcraft\_classic_beta_\Logs">Copy</button></div>
+    <p>It's in the game's <code>Logs</code> folder, named for when it started, like <code>WoWCombatLog-111026_142659.txt</code>. The journal turns the log on inside dungeons while <b>Write the combat log in dungeons</b> is ticked on the Record tab, as it is from the start.</p>
+    <div class="cmd"><pre>World of Warcraft\_forever_\Logs</pre><button type="button" data-copy="World of Warcraft\_forever_\Logs">Copy</button></div>
     <label class="drop" id="drop">
       <strong>Drop the log file here</strong>
-      <span>or click to choose it. Several files are fine.</span>
+      <span>or click to choose it. Several at once are fine.</span>
       <input id="files" type="file" accept=".txt,text/plain" multiple>
     </label>
     <progress id="progress" max="1" value="0" hidden></progress>
@@ -143,7 +150,7 @@ footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule)
     <p class="small">It reads the log in your browser: the file never leaves your computer. From the boss fights only, it keeps what the enemies cast: each spell, how hard it hit, when it was first cast and how often. It leaves out everything else, including every player's name, so your group isn't shared.</p>
   </section>
 
-  <footer>Part of the <a href="https://www.curseforge.com/wow/addons/aegis-forever-instance-journal">Aegis Instance Journal</a>. The lines it adds are read by the journal's build tool, <code>Dev/build_data.py</code>.</footer>
+  <footer>Part of the <a href="https://www.curseforge.com/wow/addons/aegis-forever-instance-journal">Aegis Instance Journal</a>. The lines it adds give the journal its bosses' spells and timings.</footer>
 </main>
 
 <script>
@@ -232,7 +239,11 @@ function Reader() {
         return;
       }
       if (event === "ENCOUNTER_END") {
-        if (current && current.id === parseInt(row[1], 10)) { current.ended = when; current.success = row[5] === "1"; }
+        if (current && current.id === parseInt(row[1], 10)) {
+          current.ended = when;
+          current.success = row[5] === "1";
+          current.endedByGame = true;
+        }
         current = null;
         return;
       }
@@ -318,6 +329,8 @@ function fightReport(encounter) {
     seconds: encounter.ended !== null ? pyRound((encounter.ended - encounter.started) / 1000) : null,
     result: encounter.success === true ? "kill" : encounter.success === false ? "wipe" : "",
     creatures,
+    // Not written out: whether the game ended the fight (the journal counts those pulls too).
+    endedByGame: encounter.endedByGame === true,
   };
 }
 
@@ -355,25 +368,64 @@ async function readFile(file, onProgress) {
   return reader.encounters.map(fightReport);
 }
 
-// What the pasted recording says: its header, the fights it saw, the logs it wrote.
+// What the pasted recording says: its header, the fights it saw (and how many pulls the game
+// ended: kills and wipes), the logs it wrote.
+//   AEGIS RECORDING;version;addon;client;date and time;faction;credit;locale...
+//   ENCOUNTER;encounterID;name;instanceID;kills;wipes;seconds;area
+//   COMBATLOG;file;instanceID
 function readRecording(text) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const header = lines.find((l) => l.startsWith("AEGIS RECORDING;"));
   const encounters = new Map(), logs = [];
   for (const line of lines) {
     const f = line.split(";");
-    if (f[0] === "ENCOUNTER") encounters.set(parseInt(f[1], 10), f[2]);
+    if (f[0] === "ENCOUNTER") {
+      encounters.set(parseInt(f[1], 10), { name: f[2], pulls: (parseInt(f[4], 10) || 0) + (parseInt(f[5], 10) || 0) });
+    }
     if (f[0] === "COMBATLOG" && f[1]) logs.push(f[1]);
   }
   return { lines: lines.filter((l) => !OWN_LINES.test(l)), header, encounters, logs,
     credit: header ? header.split(";")[6] || "" : "" };
 }
 
-// A log's name is the moment logging began; the journal notes it to the second, the game may
-// differ by one, so names match to the minute.
+// A log's name is the moment logging began (MMDDYY_HHMMSS). The journal notes it as it turns
+// logging on, and the game's own name can be a second or two later, so names a few seconds
+// apart are the same log.
+function logTime(name) {
+  const m = /WoWCombatLog-(\d\d)(\d\d)(\d\d)_(\d\d)(\d\d)(\d\d)/.exec(name || "");
+  return m ? Date.UTC(2000 + Number(m[3]), Number(m[1]) - 1, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6])) : null;
+}
+
 function sameLog(a, b) {
-  const minute = (name) => (name.match(/WoWCombatLog-(\d{6}_\d{4})/) || [])[1];
-  return minute(a) && minute(a) === minute(b);
+  const x = logTime(a), y = logTime(b);
+  return x !== null && y !== null && Math.abs(x - y) <= 5000;
+}
+
+const andList = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+
+// More pulls of a boss in the logs than the recording counted: a log from another run, often
+// one already sent with an earlier recording (Torchlite's 2026-11-08 paste carried the 11-07
+// Deadmines log again). Only the pulls the game ended count, as the journal counts them.
+function extraPulls(recording, fights) {
+  if (!recording.header) return "";
+  const found = new Map();
+  for (const fight of fights) {
+    if (fight.endedByGame) found.set(fight.id, (found.get(fight.id) || 0) + 1);
+  }
+  const extra = new Map();
+  for (const [id, pulls] of found) {
+    const counted = recording.encounters.get(id);
+    if (counted && pulls > counted.pulls) extra.set(id, counted.name);
+  }
+  if (!extra.size) return "";
+  const files = [...new Set(fights.filter((f) => extra.has(f.id)).map((f) => f.file))];
+  const unnamed = recording.logs.length ? files.filter((file) => !recording.logs.some((l) => sameLog(file, l))) : [];
+  const which = unnamed.length === 1 ? `${unnamed[0]} isn't one your recording wrote. If it's from a run you already sent, add your logs again without it.`
+    : unnamed.length ? `${andList(unnamed)} aren't ones your recording wrote. If they're from a run you already sent, add your logs again without them.`
+    : "One of the files may be from a run you already sent: if so, add your logs again without it.";
+  const names = [...extra.values()];
+  const bosses = names.length > 3 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more bosses` : andList(names);
+  return `Your logs have more pulls of ${bosses} than your recording counted. ${which}`;
 }
 
 const $ = (id) => document.getElementById(id);
@@ -401,9 +453,16 @@ function showRecording() {
   else if (!recording.header) setStatus("recording-status", "That doesn't look like a recording: it should start with AEGIS RECORDING. You can still add a log on its own.", "bad");
   else {
     const who = recording.credit ? ` from ${recording.credit}` : "";
-    const asks = recording.logs.length ? ` It wrote ${recording.logs.join(", ")}.` : " It doesn't name a combat log; add yours below.";
+    // The journal notes a new log name each time it turns logging on, but the game can keep
+    // writing into the log it already started (the 2026-11-10 Excavation Site run named six
+    // logs; all its fights were in the first), so some names may not be in the folder.
+    const logs = recording.logs;
+    const asks = !logs.length ? " It doesn't name a combat log: add yours below."
+      : logs.length === 1 ? ` Its combat log: ${logs[0]}.`
+      : ` Its combat logs: ${andList(logs)}. Add the ones you find; the game can keep writing into a log it already started, so some may not be there.`;
     setStatus("recording-status", `Recording${who}: ${plural(recording.encounters.size, "boss fight")}.${asks}`, "ok");
   }
+  showLogs();
   render();
 }
 
@@ -470,7 +529,6 @@ function render() {
 async function addFiles(list) {
   const files = [...list].filter((f) => f.size > 0);
   if (!files.length) return;
-  const recording = readRecording($("recording").value);
   const progress = $("progress");
   progress.hidden = false;
   const total = files.reduce((n, f) => n + f.size, 0);
@@ -479,7 +537,9 @@ async function addFiles(list) {
   try {
     for (const file of files) {
       setStatus("log-status", `Reading ${file.name}…`);
-      fights.push(...await readFile(file, (read) => { progress.value = (done + read) / total; }));
+      const found = await readFile(file, (read) => { progress.value = (done + read) / total; });
+      for (const fight of found) fight.file = file.name;
+      fights.push(...found);
       done += file.size;
     }
   } catch (error) {
@@ -491,13 +551,20 @@ async function addFiles(list) {
   state.files = files.map((f) => f.name);
   state.fights = fights;
   if (!fights.length) {
-    setStatus("log-status", "No boss fights in that log. Is it the one from your dungeon run? The newest file in the Logs folder usually is.", "bad");
-  } else {
-    const named = recording.logs.length && !files.some((f) => recording.logs.some((l) => sameLog(f.name, l)));
-    setStatus("log-status", `${plural(fights.length, "boss fight")} found in ${plural(files.length, "file")}.` +
-      (named ? ` Your recording named ${recording.logs.join(", ")}: if this log covers the same run, that's fine.` : ""), named ? "" : "ok");
-  }
+    setStatus("log-status", "No boss fights in that log. Is it the one from your dungeon run? Look for the file named in your recording, or the newest one in the Logs folder.", "bad");
+  } else showLogs();
   render();
+}
+
+// What the logs hold, set against the recording pasted above (again when it changes).
+function showLogs() {
+  if (!state.fights.length) return;
+  const recording = readRecording($("recording").value), fights = state.fights, files = state.files;
+  const named = recording.logs.length && !files.some((name) => recording.logs.some((l) => sameLog(name, l)));
+  const extra = extraPulls(recording, fights);
+  setStatus("log-status", `${plural(fights.length, "boss fight")} found in ${plural(files.length, "file")}.` +
+    (extra ? ` ${extra}` : named ? ` Your recording named ${andList(recording.logs)}: if this log covers the same run, that's fine.` : ""),
+    extra ? "warn" : named ? "" : "ok");
 }
 
 $("recording").addEventListener("input", showRecording);
