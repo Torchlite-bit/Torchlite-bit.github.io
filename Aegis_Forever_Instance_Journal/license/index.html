@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instance Journal: license</title>
+<meta name="description" content="Instance Journal for WoW: Forever is all rights reserved. What you may do with it, and what is covered by other terms.">
+<link rel="icon" type="image/png" sizes="48x48" href="../images/favicon.png">
+<style>
+/* The Log Reader's look: one reading column, brass accents. */
+:root {
+  --bg: #f1f3f0;
+  --fg: #1c272b;
+  --muted: #55626a;
+  --rule: #c9d0c8;
+  --brass: #8a5a12;
+  --display: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #12181a; --fg: #e4e2da; --muted: #9aa4a8; --rule: #2c373b; --brass: #e2ac4d; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--body); }
+.page { max-width: 46rem; margin: 0 auto; padding: 40px 16px 72px; display: flex; flex-direction: column; gap: 32px; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img { width: 64px; height: 64px; flex: none; }
+.eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+h1 { font: 700 clamp(28px, 6vw, 40px)/1.15 var(--display); margin: 0; }
+h2 { font: 700 22px/1.25 var(--display); margin: 0; }
+p { margin: 0; }
+.lede { color: var(--muted); font-size: 18px; max-width: 62ch; }
+section { display: flex; flex-direction: column; gap: 12px; }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+a { color: var(--brass); }
+a:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.small { font-size: 15px; color: var(--muted); }
+footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
+@media (max-width: 480px) {
+  .page { padding-top: 28px; gap: 28px; }
+  .brand img { width: 52px; height: 52px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="brand"><img src="../images/icon-round.png" alt="" width="64" height="64"><span class="eyebrow">WoW: Forever · Instance Journal</span></div>
+    <h1>License</h1>
+    <p class="lede">Copyright © 2026 Torchlite. All rights reserved.</p>
+  </header>
+
+  <section aria-labelledby="use">
+    <h2 id="use">What you may do</h2>
+    <p>You may download Instance Journal from its official pages and use it in your own game.</p>
+    <p>You may not copy, modify, redistribute, re-upload, sell or publish the addon or any part of it (its code, data, maps, pictures or other files), in whole or in part, without written permission from Torchlite. Ask on the addon's <a href="https://discord.gg/Hr66t25vE7">Discord</a>.</p>
+  </section>
+
+  <section aria-labelledby="maps">
+    <h2 id="maps">Torchlite's maps</h2>
+    <p>The maps Torchlite created or edited for the journal are signed, and are all rights reserved like the rest of the addon.</p>
+  </section>
+
+  <section aria-labelledby="other">
+    <h2 id="other">Covered by other terms</h2>
+    <ul>
+      <li>World of Warcraft and its art, names and game data are Blizzard Entertainment's.</li>
+      <li>Santiago Reyes's maps, from his project <em>Atlas de Azeroth: Forever</em>, are used on his terms. Never alter them or remove his watermark.</li>
+      <li>Two paintings are used with their artist's permission.</li>
+      <li>The dungeon, boss and zone stories come from Spoken, used with its author's permission. As adapted from warcraft.wiki.gg, that story text is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, with credit to the wiki's contributors.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="older">
+    <h2 id="older">Older versions</h2>
+    <p>The code of versions released before 0.39.0 was published under the MIT License, and copies of those versions keep it. The maps in them were all rights reserved already.</p>
+  </section>
+
+  <section aria-labelledby="warranty">
+    <h2 id="warranty">No warranty</h2>
+    <p class="small">The addon is provided "as is", without warranty of any kind, express or implied. In no event shall the author be liable for any claim, damages or other liability arising from its use.</p>
+  </section>
+
+  <footer>The full text comes with the addon, in its LICENSE, LICENSE-MAPS.md and LICENSE-LORE.md files. Get Instance Journal on <a href="https://www.curseforge.com/wow/addons/instance-journal">CurseForge</a> or <a href="https://addons.wago.io/addons/instance-journal">Wago</a>.</footer>
+</main>
+</body>
+</html>
